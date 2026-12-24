@@ -106,3 +106,14 @@ test('a receptionist cannot open admin pages or APIs', async ({ browser, request
   await expect(page.getByText('Just issued')).toBeVisible();
   void ws;
 });
+
+test('a clinic that no longer exists is not shown from the saved copy', async ({ page, request }) => {
+  const ws = await workspace(request, 'Real Clinic');
+  const real = await (await request.get(`/api/public/b/${ws.slug}`)).json();
+  await page.goto('/');
+  await page.evaluate((d) => localStorage.setItem('ql_biz_gone-clinic', JSON.stringify({ at: Date.now(), data: { ...d, name: 'Gone Clinic' } })), real);
+  await page.goto('/b/gone-clinic');
+  await expect(page.getByRole('alert')).toContainText('Business not found');
+  await expect(page.getByText('Gone Clinic')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('ql_biz_gone-clinic'))).toBeNull();
+});
