@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { AlertTriangle, CheckCircle2, Info, Loader2, Wifi, WifiOff, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, Loader2, WifiOff, X } from 'lucide-react';
 import { STATUS_LABEL, useConnection, useToasts } from './lib';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -176,7 +176,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 export function ConnectionPill({ syncedAt }: { syncedAt?: number | null }) {
   const c = useConnection();
   return c.live ? (
-    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700"><Wifi className="size-3.5" />Live</span>
+    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span className="live-dot" />Live</span>
   ) : (
     <span className="inline-flex items-center gap-1.5 text-xs text-amber-700" title="Not connected to the server. Showing the last synced data.">
       <WifiOff className="size-3.5" />Offline{syncedAt ? ` · last synced ${new Date(syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}

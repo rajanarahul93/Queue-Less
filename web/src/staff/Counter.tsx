@@ -4,6 +4,7 @@ import { fmtMin, fmtTime, post, useAction, useLocal, useNow } from '../lib';
 import { Badge, Button, Card, Empty, ErrorState, Field, PageHeader, Select, Spinner, StatusBadge, Textarea, cx } from '../ui';
 import { act, SOURCE_LABEL, TokenModal, useSnapshot } from './common';
 import { useMe } from './Shell';
+import { BoardArt, SlipArt } from '../art';
 
 export default function Counter() {
   const { me } = useMe();
@@ -20,7 +21,7 @@ export default function Counter() {
     return (
       <>
         <PageHeader title="My counter" sub="Pick the room or desk you are working at on this computer." />
-        {s.counters.length === 0 ? <Empty title="No counters configured">An admin can add them in Settings → Counters.</Empty> : (
+        {s.counters.length === 0 ? <Empty icon={<BoardArt />} title="No counters configured">An admin can add them in Settings → Counters.</Empty> : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {s.counters.map((x) => (
               <button key={x.id} onClick={() => setCounterId(x.id)} className="rounded-xl bg-white p-5 text-left ring-1 ring-zinc-200 hover:ring-zinc-400">
@@ -115,7 +116,7 @@ export default function Counter() {
         </Card>
 
         <Card title={`Up next · ${queue.length}`} pad={false}>
-          {queue.length === 0 ? <Empty title="Queue is empty" /> : (
+          {queue.length === 0 ? <Empty icon={<SlipArt />} title="Queue is empty" /> : (
             <ol className="divide-y divide-zinc-200">
               {queue.slice(0, 30).map((t, i) => (
                 <li key={t.id}>

@@ -5,6 +5,7 @@ import { api, download, fmtDate, post, useAction, useApi, WEEKDAYS } from '../li
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, Modal, PageHeader, Select, Spinner, Table, Tabs, Textarea, Toggle } from '../ui';
 import { useMe } from './Shell';
 import { QR, downloadQr, useBaseUrl } from './qr';
+import { BoardArt } from '../art';
 
 type Settings = Record<string, any> & { priorityCategories: { key: string; label: string; weight: number }[] };
 type Svc = { id: number; name: string; description: string; prefix: string; avg_minutes: number; walkins: number; online_join: number; appointments: number; slot_minutes: number; slot_capacity: number; max_queue: number; active: number; sort: number };
@@ -188,7 +189,7 @@ function CountersTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
   const { busy, run } = useAction();
   return (
     <Card pad={false} title="Counters, rooms and desks" actions={<Button size="sm" variant="primary" onClick={() => setEdit({ name: `Room ${cfg.counters.length + 1}`, serviceIds: cfg.services.filter((s) => s.active).map((s) => s.id) })}><Plus className="size-4" />Add counter</Button>}>
-      {cfg.counters.length === 0 ? <Empty title="No counters">Add one per doctor's room, lab chair or desk.</Empty> : (
+      {cfg.counters.length === 0 ? <Empty icon={<BoardArt />} title="No counters">Add one per doctor's room, lab chair or desk.</Empty> : (
         <Table head={['Name', 'Handles', '']}>
           {cfg.counters.map((c) => (
             <tr key={c.id}><td className="px-3 py-2.5 font-medium">{c.name}</td>

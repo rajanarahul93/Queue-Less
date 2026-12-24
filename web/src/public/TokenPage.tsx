@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { Bell, BellOff, Clock, MapPin, Users, ArrowLeft, RefreshCw, AlertTriangle } from 'lucide-react';
 import { ago, fmtMin, fmtTime, post, useAction, useApi, useNow, watchBusiness } from '../lib';
 import { Button, ConnectionPill, ErrorState, Logo, Spinner, StatusBadge, cx } from '../ui';
+import { QueueLine } from '../art';
 
 type TokenView = {
   publicId: string; code: string; status: string; service: { name: string }; counter: string | null; ahead: number;
@@ -108,14 +109,15 @@ export default function TokenPage() {
         <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-zinc-200 ring-1 ring-zinc-200">
           <div className="bg-white p-4">
             <p className="flex items-center gap-1.5 text-sm text-zinc-500"><Users className="size-4" />Ahead of you</p>
-            <p className="mt-1 text-4xl font-bold tabular">{t.ahead}</p>
+            <p className="mt-1 text-4xl font-bold tabular"><span key={t.ahead} className="tick">{t.ahead}</span></p>
           </div>
           <div className="bg-white p-4">
             <p className="flex items-center gap-1.5 text-sm text-zinc-500"><Clock className="size-4" />Estimated wait</p>
-            <p className="mt-1 text-4xl font-bold tabular">{t.noCounterOpen ? '—' : t.estimateMin === 0 ? 'Now' : `~${fmtMin(t.estimateMin)}`}</p>
+            <p className="mt-1 text-4xl font-bold tabular"><span key={String(t.estimateMin)} className="tick">{t.noCounterOpen ? '—' : t.estimateMin === 0 ? 'Now' : `~${fmtMin(t.estimateMin)}`}</span></p>
           </div>
         </div>
       )}
+      {t.status === 'waiting' && <div className="mt-3 rounded-xl bg-white px-4 py-3 ring-1 ring-zinc-200"><QueueLine ahead={t.ahead} /></div>}
       {t.status === 'waiting' && (
         <p className="mt-2 px-1 text-sm text-zinc-500">
           {t.noCounterOpen ? 'No counter has started for this service yet. The estimate appears once one opens.'

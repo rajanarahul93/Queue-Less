@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Search, ChevronRight, Building2, LogIn } from 'lucide-react';
+import { Search, ChevronRight, LogIn } from 'lucide-react';
 import { useApi } from '../lib';
 import { Input, Logo, Spinner, Empty } from '../ui';
+import { SearchArt } from '../art';
 
 export default function Home() {
   const nav = useNavigate();
@@ -53,7 +54,7 @@ export default function Home() {
             </div>
             <ChevronRight className="size-4 text-zinc-400" />
           </Link>
-        )) : <Empty icon={<Building2 className="size-8" />} title="No match">Check the spelling, or scan the QR code at the reception desk.</Empty>}
+        )) : <Empty icon={<SearchArt />} title="No match">Check the spelling, or scan the QR code at the reception desk.</Empty>}
       </div>
 
       <div className="mt-10 text-center">

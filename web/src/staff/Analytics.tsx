@@ -4,6 +4,7 @@ import { Download, Printer } from 'lucide-react';
 import { addDays, download, fmtDate, fmtMin, fmtNum, todayIn, useApi } from '../lib';
 import { Button, Card, Empty, ErrorState, Input, PageHeader, Spinner, Stat, Table, Tabs } from '../ui';
 import { useMe } from './Shell';
+import { ChartArt } from '../art';
 
 type A = {
   range: { from: string; to: string };
@@ -45,7 +46,7 @@ export default function Analytics() {
       <div className="hidden print:block mb-4"><p className="text-lg font-semibold">{me.business.name} — report {range.from} to {range.to}</p></div>
 
       {!a ? (error ? <ErrorState error={error} onRetry={reload} /> : <Spinner />) : a.summary.total === 0 ? (
-        <Card><Empty title="No queue activity in this period">Numbers appear here as soon as tokens are issued and served. Nothing is estimated or sample data.</Empty></Card>
+        <Card><Empty icon={<ChartArt />} title="No queue activity in this period">Numbers appear here as soon as tokens are issued and served. Nothing is estimated or sample data.</Empty></Card>
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-zinc-200 ring-1 ring-zinc-200 md:grid-cols-4 xl:grid-cols-6">
