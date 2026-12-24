@@ -117,3 +117,66 @@ test('a clinic that no longer exists is not shown from the saved copy', async ({
   await expect(page.getByText('Gone Clinic')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('ql_biz_gone-clinic'))).toBeNull();
 });
+
+test('reception prints a token slip with only the slip on paper', async ({ browser, request }) => {
+  const ws = await workspace(request, `Print Clinic ${Date.now()}`);
+  const { page } = await staffPage(browser, ws.email);
+  // Record what is on the page at print time instead of opening the real print dialog.
+  await page.addInitScript(() => { (window as any).__printed = []; window.print = () => { (window as any).__printed.push(document.body.className); }; });
+  await page.goto('/app/queue');
+  await page.getByRole('button', { name: 'Issue token' }).click();
+  await expect(page.getByText('Just issued')).toBeVisible();
+  await page.getByRole('button', { name: 'Print slip' }).click();
+  expect(await page.evaluate(() => (window as any).__printed)).toEqual([expect.stringContaining('printing-slip')]);
+  // In print media with the slip class on, only the slip area is visible.
+  await page.evaluate(() => document.body.classList.add('printing-slip'));
+  await page.emulateMedia({ media: 'print' });
+  const area = page.locator('.print-area');
+  await expect(area).toContainText('A-001');
+  await expect(area.locator('img[alt^="QR code"]')).toBeVisible();
+  expect(await page.locator('a[href="/app/queue"]').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+});
+
+test('turned-on alerts notify the phone when it is their turn', async ({ browser, request }) => {
+  const ws = await workspace(request, `Alert Clinic ${Date.now()}`);
+  const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+  // Capture notifications instead of showing them on the test machine.
+  await phoneCtx.addInitScript(() => {
+    (window as any).__notes = [];
+    const capture = (title: string) => { (window as any).__notes.push(title); return Promise.resolve(); };
+    if ('ServiceWorkerRegistration' in window) ServiceWorkerRegistration.prototype.showNotification = capture as any;
+    // Headless Chromium always reports "denied"; act as a phone where the patient tapped Allow.
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+    Notification.requestPermission = () => Promise.resolve('granted');
+  });
+  const phone = await phoneCtx.newPage();
+  await phone.goto(`/b/${ws.slug}`);
+  await phone.getByRole('button', { name: 'Join queue' }).click();
+  await phone.getByLabel('Your name').fill('Ishaan');
+  await phone.getByLabel('Mobile number').fill('9000000004');
+  await phone.getByRole('button', { name: 'Get my token' }).click();
+  await phone.getByRole('button', { name: /Turn on alerts/ }).click();
+  await expect(phone.getByRole('button', { name: /Turn on alerts/ })).toHaveCount(0);
+
+  const { page: doc } = await staffPage(browser, ws.email);
+  await doc.goto('/app/counter');
+  await doc.getByRole('button', { name: /Room 1/ }).click();
+  await doc.getByRole('button', { name: 'Open counter' }).click();
+  await doc.getByRole('button', { name: /Call next · A-001/ }).click();
+  await expect(phone.getByText("It's your turn")).toBeVisible({ timeout: 5000 });
+  await expect.poll(() => phone.evaluate(() => (window as any).__notes)).toContain("It's your turn — A-001");
+});
+
+test('an uploaded logo appears on the clinic page', async ({ browser, request }) => {
+  const ws = await workspace(request, `Logo Clinic ${Date.now()}`);
+  const { page } = await staffPage(browser, ws.email);
+  await page.goto('/app/settings');
+  // 1x1 PNG
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await page.getByLabel(/Logo/).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/saved/i)).toBeVisible();
+  const pub = await browser.newPage();
+  await pub.goto(`/b/${ws.slug}`);
+  await expect(pub.locator('img[src^="data:image/png"]')).toBeVisible();
+});
