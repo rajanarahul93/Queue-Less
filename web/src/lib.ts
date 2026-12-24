@@ -94,7 +94,10 @@ export function useApi<T = any>(path: string | null, opts: { live?: boolean; cac
       setData(d); setError(null); setSyncedAt(Date.now());
       if (opts.cacheKey) localStorage.setItem(opts.cacheKey, JSON.stringify({ data: d, at: Date.now() }));
     } catch (e) {
-      if (my === seq.current) setError(e as ApiError);
+      if (my !== seq.current) return;
+      setError(e as ApiError);
+      // The server says it no longer exists (e.g. a clinic that was removed): don't keep showing the saved copy.
+      if ((e as ApiError).status === 404) { setData(null); if (opts.cacheKey) localStorage.removeItem(opts.cacheKey); }
     } finally {
       if (my === seq.current) setLoading(false);
     }
