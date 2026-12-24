@@ -29,7 +29,7 @@ let socket: Socket | null = null;
 const watched = new Set<string>();
 export function getSocket() {
   if (!socket) {
-    socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
+    socket = io({ path: '/socket.io' }); // polling first, then upgrade: works behind proxies that can't pass WebSockets (Vercel)
     // Rooms are lost on reconnect; re-join them.
     socket.on('connect', () => watched.forEach((s) => socket!.emit('watch', s)));
   }

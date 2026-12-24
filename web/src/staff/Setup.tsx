@@ -7,9 +7,9 @@ const CATEGORIES = [['clinic', 'Clinic'], ['diagnostic_lab', 'Diagnostic laborat
 
 export default function Setup() {
   const nav = useNavigate();
-  const status = useApi<{ needsSetup: boolean; signupOpen: boolean }>('/api/public/setup-status');
+  const status = useApi<{ needsSetup: boolean; signupOpen: boolean; setupKeyRequired?: boolean }>('/api/public/setup-status');
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const [f, setF] = useState({ name: '', category: 'clinic', address: '', phone: '', timezone: tz, owner: '', email: '', password: '' });
+  const [f, setF] = useState({ name: '', category: 'clinic', address: '', phone: '', timezone: tz, owner: '', email: '', password: '', setupKey: '' });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const { busy, run } = useAction();
   const zones = (Intl as any).supportedValuesOf?.('timeZone') as string[] | undefined;
@@ -19,7 +19,7 @@ export default function Setup() {
   }
 
   const submit = () => run(async () => {
-    await post('/api/auth/setup', { business: { name: f.name, category: f.category, address: f.address, phone: f.phone, timezone: f.timezone }, owner: { name: f.owner, email: f.email, password: f.password } });
+    await post('/api/auth/setup', { business: { name: f.name, category: f.category, address: f.address, phone: f.phone, timezone: f.timezone }, owner: { name: f.owner, email: f.email, password: f.password }, setupKey: f.setupKey || undefined });
     nav('/app/settings?welcome=1', { replace: true });
   });
 
@@ -46,6 +46,7 @@ export default function Setup() {
             <Field label="Your name"><Input value={f.owner} onChange={set('owner')} required /></Field>
             <Field label="Email (used to sign in)"><Input type="email" value={f.email} onChange={set('email')} required autoComplete="username" /></Field>
             <Field label="Password" hint="At least 8 characters." className="sm:col-span-2"><Input type="password" value={f.password} onChange={set('password')} required minLength={8} autoComplete="new-password" /></Field>
+            {status.data?.setupKeyRequired && <Field label="Setup key" hint="Set by whoever installed this server (QL_SETUP_KEY). It stops strangers from claiming it." className="sm:col-span-2"><Input type="password" value={f.setupKey} onChange={set('setupKey')} required autoComplete="off" /></Field>}
           </div>
         </Card>
         <p className="text-sm text-zinc-500">We'll start you with Monday–Saturday 9:00–18:00 (lunch 13:00–14:00), one service and one room. Next you'll add your real services, rooms and staff.</p>
