@@ -61,7 +61,7 @@ export default function Analytics() {
             <Card title="Customers per day" className="print-break">
               <div className="h-64"><ResponsiveContainer>
                 <BarChart data={a.daily.map((d) => ({ ...d, label: fmtDate(d.date) }))}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f46" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={30} />
                   <Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar dataKey="served" name="Served" stackId="a" fill={C.teal} />
@@ -73,7 +73,7 @@ export default function Analytics() {
             <Card title="Peak hours — arrivals and average wait" className="print-break">
               <div className="h-64"><ResponsiveContainer>
                 <ComposedChart data={a.byHour.filter((h) => h.arrivals > 0 || (h.hour >= 8 && h.hour <= 20)).map((h) => ({ ...h, label: `${String(h.hour).padStart(2, '0')}:00`, wait: h.avgWaitMin && Math.round(h.avgWaitMin) }))}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f46" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis yAxisId="l" allowDecimals={false} tick={{ fontSize: 11 }} width={30} /><YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} width={30} unit="m" />
                   <Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar yAxisId="l" dataKey="arrivals" name="Arrivals" fill={C.sky} />

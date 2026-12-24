@@ -32,6 +32,10 @@ function announce(code: string, counter: string | null) {
 export default function Display() {
   const { slug = '' } = useParams();
   useEffect(() => watchBusiness(slug), [slug]);
+  useEffect(() => { // the TV keeps its own high-contrast palette (see index.css)
+    document.documentElement.classList.add('tv');
+    return () => document.documentElement.classList.remove('tv');
+  }, []);
   const { data: d, syncedAt } = useApi<DisplayView>(`/api/public/b/${slug}/display`, { live: true, cacheKey: `ql_display_${slug}`, intervalMs: 5 * 60_000 });
   const conn = useConnection();
   const [armed, setArmed] = useState(false);

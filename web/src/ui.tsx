@@ -93,7 +93,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   }, [open]);
   return (
     <dialog ref={ref} onClose={onClose} onCancel={onClose}
-      className={cx('m-auto w-[calc(100%-2rem)] rounded-xl p-0 shadow-xl backdrop:bg-zinc-900/40', wide ? 'max-w-2xl' : 'max-w-md')}>
+      className={cx('m-auto w-[calc(100%-2rem)] rounded-xl p-0 shadow-xl backdrop:bg-black/60', wide ? 'max-w-2xl' : 'max-w-md')}>
       {open && (
         <div>
           <header className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">

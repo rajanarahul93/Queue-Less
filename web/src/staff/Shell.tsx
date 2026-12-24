@@ -59,7 +59,7 @@ export default function Shell() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="no-print sticky top-0 hidden h-screen border-r border-zinc-200 bg-white lg:block">{sidebar}</aside>
-      {menu && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-zinc-900/30" onClick={() => setMenu(false)} /><aside className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl">{sidebar}</aside></div>}
+      {menu && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 bg-black/50" onClick={() => setMenu(false)} /><aside className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl">{sidebar}</aside></div>}
       <div className="min-w-0">
         <div className="no-print sticky top-0 z-30 flex h-12 items-center justify-between border-b border-zinc-200 bg-white/90 px-4 backdrop-blur">
           <button className="rounded p-1.5 hover:bg-zinc-100 lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu"><Menu className="size-5" /></button>
