@@ -52,7 +52,7 @@ export default function AppointmentPage() {
 
       {a.status === 'booked' && (
         <div className="mt-4 space-y-2">
-          {a.isToday && <Button variant="primary" size="lg" className="w-full" busy={busy} onClick={() => act('checkin', {}, 'Checked in. You are in the queue.')}>I have arrived — check in</Button>}
+          {a.isToday && <Button variant="primary" size="lg" className="w-full" busy={busy} onClick={() => act('checkin', {}, 'Checked in. You are in the queue.')}>Check in: I have arrived</Button>}
           {a.isToday && <p className="text-center text-xs text-zinc-500">Check-in opens {a.policy.earlyCheckinMin} min before your time. Arriving more than {a.policy.lateGraceMin} min late puts you in the queue at arrival time.</p>}
           <div className="flex gap-2">
             <Button className="flex-1" onClick={() => { setMoving(!moving); setDate(a.date); setSlot(null); }}><CalendarDays className="size-4" />Change time</Button>

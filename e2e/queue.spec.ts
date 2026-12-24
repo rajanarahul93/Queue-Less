@@ -59,7 +59,7 @@ test('patient joins by QR page, staff calls them, phone and TV update live, offl
 
   // Phone loses Wi-Fi; staff finishes; phone comes back and shows the true state
   await phoneCtx.setOffline(true);
-  await doc.getByRole('button', { name: 'Patient arrived — start' }).click();
+  await doc.getByRole('button', { name: 'Patient arrived' }).click();
   await doc.getByRole('button', { name: 'Complete', exact: true }).click();
   await expect(doc.getByText('No one waiting right now')).toBeVisible();
   await phoneCtx.setOffline(false);

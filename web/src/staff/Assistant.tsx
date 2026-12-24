@@ -58,7 +58,7 @@ export default function Assistant() {
                   <p className="whitespace-pre-wrap text-sm">{answer.answer}</p>
                   {answer.sources && answer.sources.length > 0 && (
                     <div className="mt-3 space-y-1.5 border-t border-zinc-200 pt-3">
-                      <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Sources</p>
+                      <p className="text-sm font-medium text-zinc-500">Sources</p>
                       {answer.sources.map((src) => <details key={src.n} className="text-sm"><summary className="cursor-pointer">[{src.n}] {src.title}</summary><p className="mt-1 whitespace-pre-wrap text-xs text-zinc-600">{src.excerpt}…</p></details>)}
                     </div>
                   )}
@@ -70,17 +70,17 @@ export default function Assistant() {
 
           <Card title="Documents" pad={false}>
             {admin && s?.enabled && (
-              <form className="space-y-2 border-b border-zinc-100 p-4" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await post('/api/ai/documents', doc); setDoc({ title: '', text: '' }); docs.reload(); return r; }, 'Document added'); }}>
+              <form className="space-y-2 border-b border-zinc-200 p-4" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await post('/api/ai/documents', doc); setDoc({ title: '', text: '' }); docs.reload(); return r; }, 'Document added'); }}>
                 <div className="flex gap-2">
                   <Input value={doc.title} onChange={(e) => setDoc({ ...doc, title: e.target.value })} placeholder="Title, e.g. Sample collection SOP" required />
-                  <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm ring-1 ring-zinc-300 hover:bg-zinc-50"><Upload className="size-4" />File<input type="file" className="hidden" accept=".txt,.md,.markdown,.csv" onChange={(e) => onFile(e.target.files?.[0])} /></label>
+                  <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm ring-1 ring-zinc-300 hover:bg-zinc-100"><Upload className="size-4" />File<input type="file" className="hidden" accept=".txt,.md,.markdown,.csv" onChange={(e) => onFile(e.target.files?.[0])} /></label>
                 </div>
                 <Textarea rows={5} value={doc.text} onChange={(e) => setDoc({ ...doc, text: e.target.value })} placeholder="Paste procedures, FAQs, service descriptions, staff instructions…" required />
                 <Button type="submit" busy={busy}>Add document</Button>
               </form>
             )}
             {!docs.data ? <Spinner /> : docs.data.length === 0 ? <Empty icon={<FileText className="size-8" />} title="No documents yet" /> : (
-              <ul className="divide-y divide-zinc-100">{docs.data.map((d) => (
+              <ul className="divide-y divide-zinc-200">{docs.data.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                   <span><span className="font-medium">{d.title}</span> <span className="text-zinc-500">· {d.chunks} chunks · {d.embed_model ? 'semantic search' : 'keyword search only'}</span></span>
                   {admin && <Button size="sm" variant="ghost" aria-label="Delete" onClick={() => confirm('Delete this document?') && run(() => api(`/api/ai/documents/${d.id}`, { method: 'DELETE' }).then(docs.reload))}><Trash2 className="size-4" /></Button>}

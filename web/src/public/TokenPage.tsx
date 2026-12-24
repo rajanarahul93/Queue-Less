@@ -87,48 +87,52 @@ export default function TokenPage() {
         </div>
       )}
 
-      <div className={cx('rounded-2xl p-6 text-center ring-1', called ? 'bg-sky-600 text-white ring-sky-700' : 'bg-white ring-zinc-200')} aria-live="assertive">
-        <div className="mb-2 flex items-center justify-center gap-2">
+      <div className={cx('rounded-2xl p-2 ring-1', called ? 'board-on bg-brand-700 text-white ring-brand-700' : 'bg-white ring-zinc-200')} aria-live="assertive">
+        <div className="flex items-center gap-2 px-3 pb-2 pt-1">
           <Logo src={t.business.logo} name={t.business.name} size="sm" />
-          <span className={cx('text-sm', called ? 'text-sky-100' : 'text-zinc-500')}>{t.service.name}</span>
+          <span className={cx('text-sm', called ? 'font-medium' : 'text-zinc-500')}>{t.service.name}</span>
         </div>
-        <p className={cx('text-xs font-medium uppercase tracking-widest', called ? 'text-sky-100' : 'text-zinc-500')}>Your token</p>
-        <p className="my-1 font-mono text-6xl font-bold tracking-tight tabular">{t.code}</p>
-        {called ? (
-          <div className="mt-3">
-            <p className="text-2xl font-semibold">It's your turn</p>
-            <p className="mt-1 flex items-center justify-center gap-1.5 text-lg"><MapPin className="size-5" />Go to {t.counter ?? 'the counter'}</p>
-          </div>
-        ) : <div className="mt-2"><StatusBadge status={t.status} /></div>}
+        <div className={cx('rounded-xl px-4 pb-6 pt-4 text-center', !called && 'bg-zinc-50 ring-1 ring-inset ring-zinc-200')}>
+          <p className={cx('text-sm', called ? 'font-medium' : 'text-zinc-500')}>Your token</p>
+          <p className="led mt-1 text-7xl leading-none">{t.code}</p>
+          {called ? (
+            <div className="mt-4">
+              <p className="text-2xl font-bold">It's your turn</p>
+              <p className="mt-1 flex items-center justify-center gap-1.5 text-lg"><MapPin className="size-5" />Go to {t.counter ?? 'the counter'}</p>
+            </div>
+          ) : <div className="mt-3"><StatusBadge status={t.status} /></div>}
+        </div>
       </div>
 
       {t.status === 'waiting' && (
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white p-4 ring-1 ring-zinc-200">
-            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500"><Users className="size-3.5" />Ahead of you</p>
-            <p className="mt-1 text-3xl font-semibold tabular">{t.ahead}</p>
+        <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-zinc-200 ring-1 ring-zinc-200">
+          <div className="bg-white p-4">
+            <p className="flex items-center gap-1.5 text-sm text-zinc-500"><Users className="size-4" />Ahead of you</p>
+            <p className="mt-1 text-4xl font-bold tabular">{t.ahead}</p>
           </div>
-          <div className="rounded-xl bg-white p-4 ring-1 ring-zinc-200">
-            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500"><Clock className="size-3.5" />Estimated wait</p>
-            <p className="mt-1 text-3xl font-semibold tabular">{t.noCounterOpen ? '—' : t.estimateMin === 0 ? 'Now' : `~${fmtMin(t.estimateMin)}`}</p>
+          <div className="bg-white p-4">
+            <p className="flex items-center gap-1.5 text-sm text-zinc-500"><Clock className="size-4" />Estimated wait</p>
+            <p className="mt-1 text-4xl font-bold tabular">{t.noCounterOpen ? '—' : t.estimateMin === 0 ? 'Now' : `~${fmtMin(t.estimateMin)}`}</p>
           </div>
-          <p className="col-span-2 text-xs text-zinc-500">
-            {t.noCounterOpen ? 'No counter has started for this service yet. The estimate appears once one opens.'
-              : 'An estimate, not a promise: it updates as the queue moves.'}
-            {t.beyondClose && ' It may run past closing time today — please check with reception.'}
-          </p>
         </div>
+      )}
+      {t.status === 'waiting' && (
+        <p className="mt-2 px-1 text-sm text-zinc-500">
+          {t.noCounterOpen ? 'No counter has started for this service yet. The estimate appears once one opens.'
+            : 'An estimate, not a promise: it updates as the queue moves.'}
+          {t.beyondClose && ' It may run past closing time today, so please check with reception.'}
+        </p>
       )}
 
       {t.status === 'skipped' && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">You were called but missed your turn. Please speak to reception to be put back in the queue.</p>}
       {t.status === 'serving' && <p className="mt-4 rounded-lg bg-violet-50 p-3 text-sm text-violet-900 ring-1 ring-violet-200">You are being served at {t.counter}.</p>}
       {done && <p className="mt-4 rounded-lg bg-zinc-100 p-3 text-sm text-zinc-700">This token is closed. Thank you for visiting {t.business.name}.</p>}
 
-      {t.nowServing.length > 0 && !done && (
+      {t.nowServing.length > 0 && !done && !called && (
         <div className="mt-4 rounded-xl bg-white p-4 ring-1 ring-zinc-200">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Now serving · {t.service.name}</p>
+          <p className="mb-2 text-sm text-zinc-500">Now serving for {t.service.name}</p>
           <div className="flex flex-wrap gap-2">
-            {t.nowServing.map((n) => <span key={n.code} className="rounded-lg bg-zinc-100 px-3 py-1.5 font-mono font-semibold">{n.code}<span className="ml-2 font-sans text-xs font-normal text-zinc-500">{n.counter}</span></span>)}
+            {t.nowServing.map((n) => <span key={n.code} className="rounded-lg bg-zinc-100 px-3 py-1.5 text-lg font-bold tabular">{n.code}<span className="ml-2 text-sm font-normal text-zinc-500">{n.counter}</span></span>)}
           </div>
         </div>
       )}

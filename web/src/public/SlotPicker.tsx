@@ -10,10 +10,10 @@ export function SlotPicker({ today, days, date, setDate, slot, setSlot, slotsUrl
   const dates = Array.from({ length: days + 1 }, (_, i) => addDays(today, i));
   return (
     <div>
-      <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto p-1">
         {dates.map((d) => (
           <button key={d} type="button" onClick={() => setDate(d)}
-            className={cx('shrink-0 rounded-lg px-3 py-2 text-sm ring-1', d === date ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-brand-500')}>
+            className={cx('shrink-0 rounded-lg px-3 py-2 text-sm ring-1', d === date ? 'bg-brand-50 text-zinc-950 ring-2 ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-zinc-400')}>
             {d === today ? 'Today' : fmtDate(d)}
           </button>
         ))}
@@ -26,7 +26,7 @@ export function SlotPicker({ today, days, date, setDate, slot, setSlot, slotsUrl
             <button key={s.slot} type="button" disabled={s.remaining <= 0} onClick={() => setSlot(s.slot)}
               aria-pressed={slot === s.slot}
               className={cx('rounded-lg py-2 text-sm tabular ring-1 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400 disabled:line-through disabled:ring-zinc-100',
-                slot === s.slot ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-brand-500')}>
+                slot === s.slot ? 'bg-brand-50 text-zinc-950 ring-2 ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-zinc-400')}>
               {s.slot}
               {s.capacity > 1 && s.remaining > 0 && <span className="block text-[10px] opacity-70">{s.remaining} left</span>}
             </button>

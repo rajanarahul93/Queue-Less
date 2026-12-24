@@ -17,7 +17,7 @@ type A = {
 };
 type Preset = 'today' | '7d' | '30d' | 'month' | 'custom';
 const pct = (n: number | null | undefined) => (n == null ? '—' : `${n.toFixed(1)}%`);
-const C = { teal: '#0d9488', sky: '#38bdf8', amber: '#f59e0b', red: '#ef4444', zinc: '#a1a1aa' };
+const C = { served: '#34d399', sky: '#38bdf8', amber: '#f59e0b', red: '#ef4444', zinc: '#a1a1aa' };
 
 export default function Analytics() {
   const { me } = useMe();
@@ -48,7 +48,7 @@ export default function Analytics() {
         <Card><Empty title="No queue activity in this period">Numbers appear here as soon as tokens are issued and served. Nothing is estimated or sample data.</Empty></Card>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-zinc-200 ring-1 ring-zinc-200 md:grid-cols-4 xl:grid-cols-6">
             <Stat label="Customers" value={fmtNum(a.summary.total)} sub={`${a.summary.walkins} walk-in · ${a.summary.online} online · ${a.summary.fromAppointments} appt.`} />
             <Stat label="Served" value={fmtNum(a.summary.served)} tone="emerald" sub={`${fmtNum((a.summary.served ?? 0) / Math.max(1, a.daily.length), 1)} per day`} />
             <Stat label="Avg wait" value={fmtMin(a.summary.avgWaitMin)} tone="amber" sub="join → called" />
@@ -64,13 +64,13 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f46" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={30} />
                   <Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="served" name="Served" stackId="a" fill={C.teal} />
+                  <Bar dataKey="served" name="Served" stackId="a" fill={C.served} />
                   <Bar dataKey="noShow" name="No-show" stackId="a" fill={C.red} />
                   <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill={C.zinc} />
                 </BarChart>
               </ResponsiveContainer></div>
             </Card>
-            <Card title="Peak hours — arrivals and average wait" className="print-break">
+            <Card title="Peak hours: arrivals and average wait" className="print-break">
               <div className="h-64"><ResponsiveContainer>
                 <ComposedChart data={a.byHour.filter((h) => h.arrivals > 0 || (h.hour >= 8 && h.hour <= 20)).map((h) => ({ ...h, label: `${String(h.hour).padStart(2, '0')}:00`, wait: h.avgWaitMin && Math.round(h.avgWaitMin) }))}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#3f3f46" />
@@ -106,7 +106,7 @@ export default function Analytics() {
                 {[['Booked total', a.appointments.total], ['Completed', a.appointments.completed], ['Still booked', a.appointments.booked], ['Checked in', a.appointments.checkedIn], ['No-show', a.appointments.noShow], ['Cancelled', a.appointments.cancelled]].map(([l, v]) => (
                   <div key={l as string}><dt className="text-zinc-500">{l}</dt><dd className="text-lg font-semibold tabular">{fmtNum(v as number)}</dd></div>
                 ))}
-                <div className="col-span-2 border-t border-zinc-100 pt-2"><dt className="text-zinc-500">Completion rate</dt><dd className="text-lg font-semibold">{pct(a.appointments.completionPct)}</dd></div>
+                <div className="col-span-2 border-t border-zinc-200 pt-2"><dt className="text-zinc-500">Completion rate</dt><dd className="text-lg font-semibold">{pct(a.appointments.completionPct)}</dd></div>
               </dl>
             </Card>
           </div>

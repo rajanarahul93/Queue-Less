@@ -46,7 +46,7 @@ export default function Appointments() {
                 <td className="px-3 py-2.5">
                   {manage && a.status === 'booked' && (
                     <div className="flex justify-end gap-1.5">
-                      {a.date === today && <Button size="sm" variant="primary" busy={busy} onClick={() => actOn(a, 'checkin', {}, 'Checked in — token issued')}>Check in</Button>}
+                      {a.date === today && <Button size="sm" variant="primary" busy={busy} onClick={() => actOn(a, 'checkin', {}, 'Checked in, token issued')}>Check in</Button>}
                       <Button size="sm" onClick={() => setMoving(a)}>Reschedule</Button>
                       {a.date <= today && <Button size="sm" busy={busy} onClick={() => actOn(a, 'no_show', {}, 'Marked no-show')}>No-show</Button>}
                       <Button size="sm" variant="danger" busy={busy} onClick={() => confirm('Cancel this appointment?') && actOn(a, 'cancel', {}, 'Cancelled')}>Cancel</Button>

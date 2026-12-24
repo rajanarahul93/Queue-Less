@@ -43,7 +43,7 @@ export default function Shell() {
         <div className="min-w-0"><p className="truncate text-sm font-semibold">{me.business.name}</p><p className="truncate text-xs text-zinc-500">{me.user.name} · {me.user.role}</p></div>
       </div>
       {items.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx('flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium', isActive ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:bg-zinc-100')}>
+        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx('flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium', isActive ? 'bg-zinc-200 text-zinc-950' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900')}>
           <n.icon className="size-4" />{n.label}
         </NavLink>
       ))}

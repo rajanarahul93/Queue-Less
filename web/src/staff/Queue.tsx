@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Flag, Printer, Search, Ticket, Users } from 'lucide-react';
+import { ChevronRight, Flag, Printer, Search, Ticket, Users } from 'lucide-react';
 import { fmtMin, fmtTime, post, useAction } from '../lib';
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, PageHeader, Select, Spinner, StatusBadge, Table, Tabs, cx } from '../ui';
 import { SOURCE_LABEL, TokenModal, useSnapshot, type Tok } from './common';
@@ -32,7 +32,7 @@ export default function Queue() {
       <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
         {can(me, 'queue.create') && <NewToken snap={s} onIssued={reload} />}
         <Card pad={false} className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 p-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 p-3">
             <Tabs value={view} onChange={setView} items={[
               { value: 'active', label: <>Active <span className="text-zinc-400">{counts('active')}</span></> },
               { value: 'skipped', label: <>Skipped <span className="text-zinc-400">{counts('skipped')}</span></> },
@@ -52,18 +52,17 @@ export default function Queue() {
               </label>
             </div>
           </div>
-          <Table head={['Token', 'Service', 'Status', 'Name', 'Source', view === 'active' ? 'Est. wait' : 'Called', 'Counter', '']}
+          <Table head={['Token', 'Service', 'Status', 'Name', view === 'active' ? 'Est. wait' : 'Called', 'Counter', '']}
             empty={!rows.length && <Empty icon={<Users className="size-8" />} title={view === 'active' ? 'No one in the queue' : 'Nothing here'}>{view === 'active' && 'Issue a token on the left, or let patients join by scanning the QR code.'}</Empty>}>
             {rows.map((t) => (
-              <tr key={t.id} className={cx('cursor-pointer hover:bg-zinc-50', t.status === 'called' && 'bg-sky-50/50')} onClick={() => setOpen(t.id)}>
+              <tr key={t.id} className={cx('cursor-pointer hover:bg-zinc-100', t.status === 'called' && 'bg-brand-50')} onClick={() => setOpen(t.id)}>
                 <td className="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">{t.code}{t.priority > 0 && <Flag className="ml-1 inline size-3.5 text-orange-500" aria-label={`Priority: ${t.priority_reason}`} />}</td>
                 <td className="px-3 py-2.5">{s.services.find((x) => x.id === t.service_id)?.name}</td>
                 <td className="px-3 py-2.5"><StatusBadge status={t.status} /></td>
-                <td className="px-3 py-2.5 max-w-40 truncate">{t.customer_name ?? <span className="text-zinc-400">—</span>}</td>
-                <td className="px-3 py-2.5 text-zinc-500">{SOURCE_LABEL[t.source]}</td>
-                <td className="px-3 py-2.5 tabular">{t.status === 'waiting' ? fmtMin(t.estimateMin) : fmtTime(t.called_at)}</td>
-                <td className="px-3 py-2.5">{s.counters.find((c) => c.id === t.counter_id)?.name ?? ''}</td>
-                <td className="px-3 py-2.5 text-right"><Button size="sm" variant="ghost">Manage</Button></td>
+                <td className="px-3 py-2 max-w-44"><span className="block truncate">{t.customer_name ?? <span className="text-zinc-400">No name</span>}</span><span className="block text-xs text-zinc-500">{SOURCE_LABEL[t.source]}</span></td>
+                <td className="px-3 py-2.5 tabular whitespace-nowrap">{t.status === 'waiting' ? fmtMin(t.estimateMin) : fmtTime(t.called_at)}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap">{s.counters.find((c) => c.id === t.counter_id)?.name ?? ''}</td>
+                <td className="py-2 pr-2 text-right"><button type="button" aria-label={`Manage ${t.code}`} className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-900"><ChevronRight className="size-4" /></button></td>
               </tr>
             ))}
           </Table>
@@ -104,7 +103,7 @@ function NewToken({ snap, onIssued }: { snap: NonNullable<ReturnType<typeof useS
             <div className="grid grid-cols-2 gap-2">
               {services.map((x) => (
                 <button type="button" key={x.id} onClick={() => setServiceId(x.id)} aria-pressed={sid === x.id}
-                  className={cx('rounded-lg px-3 py-2.5 text-left text-sm ring-1 transition-colors', sid === x.id ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-brand-500')}>
+                  className={cx('rounded-lg px-3 py-2.5 text-left text-sm ring-1 transition-colors', sid === x.id ? 'bg-brand-50 text-zinc-950 ring-2 ring-brand-700' : 'bg-white ring-zinc-200 hover:ring-zinc-400')}>
                   <span className="block font-medium leading-tight">{x.name}</span>
                   <span className={cx('text-xs', sid === x.id ? 'text-brand-100' : 'text-zinc-500')}>{x.waiting} waiting</span>
                 </button>
@@ -128,7 +127,7 @@ function NewToken({ snap, onIssued }: { snap: NonNullable<ReturnType<typeof useS
           <div className="flex items-center gap-4">
             <QR value={trackUrl} size={112} />
             <div>
-              <p className="font-mono text-4xl font-bold">{issued.code}</p>
+              <p className="led text-4xl">{issued.code}</p>
               <p className="text-sm text-zinc-600">{issued.serviceName}</p>
               {issued.priority > 0 && <Badge className="mt-1 bg-orange-50 text-orange-800 ring-orange-200">{issued.priority_reason}</Badge>}
               <p className="mt-1 text-xs text-zinc-500">Patient scans to track their turn.</p>

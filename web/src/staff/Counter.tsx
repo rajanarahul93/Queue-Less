@@ -23,7 +23,7 @@ export default function Counter() {
         {s.counters.length === 0 ? <Empty title="No counters configured">An admin can add them in Settings → Counters.</Empty> : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {s.counters.map((x) => (
-              <button key={x.id} onClick={() => setCounterId(x.id)} className="rounded-xl bg-white p-5 text-left ring-1 ring-zinc-200 hover:ring-brand-500">
+              <button key={x.id} onClick={() => setCounterId(x.id)} className="rounded-xl bg-white p-5 text-left ring-1 ring-zinc-200 hover:ring-zinc-400">
                 <p className="text-lg font-semibold">{x.name}</p>
                 <p className="text-sm text-zinc-500">{x.serviceIds.map((id) => s.services.find((v) => v.id === id)?.name).join(', ') || 'No services assigned'}</p>
                 <p className="mt-2 text-xs text-zinc-500">{x.is_open ? `Open · ${x.user_name}` : 'Closed'}</p>
@@ -67,8 +67,8 @@ export default function Counter() {
             <div>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{cur.status === 'called' ? 'Called — waiting for patient' : 'Now serving'}</p>
-                  <p className="font-mono text-7xl font-bold tracking-tight">{cur.code}</p>
+                  <p className="text-sm font-medium text-zinc-500">{cur.status === 'called' ? 'Called, waiting for the patient' : 'Now serving'}</p>
+                  <p className={cx('text-7xl font-bold', cur.status === 'called' && 'led')}>{cur.code}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <StatusBadge status={cur.status} />
                     <Badge>{SOURCE_LABEL[cur.source]}</Badge>
@@ -91,7 +91,7 @@ export default function Counter() {
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {cur.status === 'called' && <>
-                  <Button variant="primary" size="xl" busy={busy} onClick={() => doAct('start')}><Play className="size-5" />Patient arrived — start</Button>
+                  <Button variant="primary" size="xl" busy={busy} onClick={() => doAct('start')}><Play className="size-5" />Patient arrived</Button>
                   <Button size="xl" busy={busy} onClick={() => doAct('recall', {}, `${cur.code} called again`)}><Megaphone className="size-5" />Recall</Button>
                   <Button size="xl" busy={busy} onClick={() => doAct('skip', {}, `${cur.code} skipped`)}><SkipForward className="size-5" />Skip</Button>
                   <Button size="xl" variant="danger" busy={busy} onClick={() => doAct('no_show', {}, `${cur.code} marked no-show`)}><UserX className="size-5" />No-show</Button>
@@ -116,10 +116,10 @@ export default function Counter() {
 
         <Card title={`Up next · ${queue.length}`} pad={false}>
           {queue.length === 0 ? <Empty title="Queue is empty" /> : (
-            <ol className="divide-y divide-zinc-100">
+            <ol className="divide-y divide-zinc-200">
               {queue.slice(0, 30).map((t, i) => (
                 <li key={t.id}>
-                  <button onClick={() => setOpen(t.id)} className={cx('flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-zinc-50', i === 0 && 'bg-brand-50/60')}>
+                  <button onClick={() => setOpen(t.id)} className={cx('flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-zinc-100', i === 0 && 'bg-zinc-100')}>
                     <span className="w-5 text-xs text-zinc-400 tabular">{i + 1}</span>
                     <span className="font-mono font-semibold">{t.code}</span>
                     {t.priority > 0 && <Flag className="size-3.5 text-orange-500" aria-label="priority" />}

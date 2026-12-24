@@ -74,7 +74,7 @@ function BusinessTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
         <Field label="Logo (PNG, JPEG or WebP, under 200 KB)" className="sm:col-span-2">
           <div className="flex items-center gap-3">
             {b.logo && <img src={b.logo} alt="Logo" className="size-14 rounded-lg object-cover ring-1 ring-zinc-200" />}
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onLogo(e.target.files?.[0])} className="text-sm" />
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => onLogo(e.target.files?.[0])} className="text-sm text-zinc-500 file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:text-sm file:font-medium file:text-zinc-800 file:ring-1 file:ring-zinc-300 hover:file:bg-zinc-200" />
             {b.logo && <Button size="sm" variant="ghost" onClick={() => setB({ ...b, logo: null })}>Remove</Button>}
           </div>
         </Field>
@@ -90,7 +90,7 @@ function HoursTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
   const { busy, run } = useAction();
   const upd = (d: number, patch: Partial<typeof rows[0]>) => setRows(rows.map((r) => (r.weekday === d ? { ...r, ...patch } : r)));
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+    <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
       <Card title="Weekly hours">
         <div className="space-y-2">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => {
@@ -101,12 +101,13 @@ function HoursTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
                 <span className="w-28 text-sm font-medium">{WEEKDAYS[d]}</span>
                 <Toggle checked={open} onChange={(v) => upd(d, v ? { open_time: '09:00', close_time: '18:00' } : { open_time: null, close_time: null, break_start: null, break_end: null })} label={open ? 'Open' : 'Closed'} />
                 {open && <>
-                  <Input type="time" value={r.open_time!} onChange={(e) => upd(d, { open_time: e.target.value })} className="w-28" aria-label={`${WEEKDAYS[d]} opens`} />
+                  <Input type="time" value={r.open_time!} onChange={(e) => upd(d, { open_time: e.target.value })} className="w-36" aria-label={`${WEEKDAYS[d]} opens`} />
                   <span className="text-zinc-400">to</span>
-                  <Input type="time" value={r.close_time!} onChange={(e) => upd(d, { close_time: e.target.value })} className="w-28" aria-label={`${WEEKDAYS[d]} closes`} />
-                  <span className="ml-2 text-xs text-zinc-500">break</span>
-                  <Input type="time" value={r.break_start ?? ''} onChange={(e) => upd(d, { break_start: e.target.value || null })} className="w-28" aria-label="Break start" />
-                  <Input type="time" value={r.break_end ?? ''} onChange={(e) => upd(d, { break_end: e.target.value || null })} className="w-28" aria-label="Break end" />
+                  <Input type="time" value={r.close_time!} onChange={(e) => upd(d, { close_time: e.target.value })} className="w-36" aria-label={`${WEEKDAYS[d]} closes`} />
+                  <span className="ml-4 text-sm text-zinc-500">Break</span>
+                  <Input type="time" value={r.break_start ?? ''} onChange={(e) => upd(d, { break_start: e.target.value || null })} className="w-36" aria-label={`${WEEKDAYS[d]} break starts`} />
+                  <span className="text-zinc-400">to</span>
+                  <Input type="time" value={r.break_end ?? ''} onChange={(e) => upd(d, { break_end: e.target.value || null })} className="w-36" aria-label={`${WEEKDAYS[d]} break ends`} />
                 </>}
               </div>
             );
@@ -121,7 +122,7 @@ function HoursTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
           <Button type="submit" aria-label="Add holiday"><Plus className="size-4" /></Button>
         </form>
         {cfg.holidays.length === 0 ? <p className="text-sm text-zinc-500">No closures added.</p> : (
-          <ul className="divide-y divide-zinc-100 text-sm">{cfg.holidays.map((h) => (
+          <ul className="divide-y divide-zinc-200 text-sm">{cfg.holidays.map((h) => (
             <li key={h.id} className="flex items-center justify-between py-2"><span>{fmtDate(h.date)} {h.name && <span className="text-zinc-500">· {h.name}</span>}</span>
               <Button size="sm" variant="ghost" onClick={() => run(() => api(`/api/admin/holidays/${h.id}`, { method: 'DELETE' }).then(onSaved))} aria-label="Remove"><Trash2 className="size-4" /></Button></li>
           ))}</ul>
@@ -191,7 +192,7 @@ function CountersTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
         <Table head={['Name', 'Handles', '']}>
           {cfg.counters.map((c) => (
             <tr key={c.id}><td className="px-3 py-2.5 font-medium">{c.name}</td>
-              <td className="px-3 py-2.5">{c.serviceIds.map((id) => cfg.services.find((s) => s.id === id)?.name).join(', ') || <span className="text-amber-700">No services — cannot call anyone</span>}</td>
+              <td className="px-3 py-2.5">{c.serviceIds.map((id) => cfg.services.find((s) => s.id === id)?.name).join(', ') || <span className="text-amber-700">No services, so no one can be called</span>}</td>
               <td className="px-3 py-2.5 text-right"><Button size="sm" onClick={() => setEdit(c)}>Edit</Button></td></tr>
           ))}
         </Table>
@@ -235,8 +236,8 @@ function StaffTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
             <td className="px-3 py-2.5 text-right"><Button size="sm" onClick={() => setEdit({ ...u, active: !!u.active, password: '' })}>Edit</Button></td></tr>
         ))}
       </Table>
-      <div className="border-t border-zinc-100 p-4 text-sm text-zinc-600">
-        <p><b>Admin</b>: everything, including settings, analytics and audit log. <b>Receptionist</b>: tokens, queue management, appointments. <b>Staff</b> (doctor, technician): their counter — call, serve, complete, no-show.</p>
+      <div className="border-t border-zinc-200 p-4 text-sm text-zinc-600">
+        <p><b>Admin</b>: everything, including settings, analytics and audit log. <b>Receptionist</b>: tokens, queue management, appointments. <b>Staff</b> (doctor, technician): their counter only (call, serve, complete, no-show).</p>
       </div>
       <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit staff member' : 'Add staff member'} footer={<>
         <Button variant="ghost" onClick={() => setEdit(null)}>Cancel</Button>
@@ -314,7 +315,7 @@ function QrTab({ cfg }: { cfg: Config }) {
   useEffect(() => { if (!picked && options[0] && options[0] !== base) setBase(options[0]); }, [options.join(), picked]);
   const slug = cfg.business.slug;
   const codes = [
-    { title: 'Clinic page — join or book', url: `${base}/b/${slug}`, file: `${slug}-qr.png` },
+    { title: 'Clinic page: join or book', url: `${base}/b/${slug}`, file: `${slug}-qr.png` },
     ...cfg.services.filter((s) => s.active && s.online_join).map((s) => ({ title: `Join queue: ${s.name}`, url: `${base}/b/${slug}?service=${s.id}`, file: `${slug}-${s.prefix}-join.png` })),
     ...cfg.services.filter((s) => s.active && s.appointments).map((s) => ({ title: `Book: ${s.name}`, url: `${base}/b/${slug}/book?service=${s.id}`, file: `${slug}-${s.prefix}-book.png` })),
   ];
@@ -377,7 +378,7 @@ function PrivacyTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
       <Card title="What QueueLess stores" className="lg:col-span-2">
         <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
           <li>Optional name and phone per token/appointment, token times, and short operational notes. No diagnoses or medical records.</li>
-          <li>Public pages and the TV show token numbers only — never names or phone numbers.</li>
+          <li>Public pages and the TV show token numbers only, never names or phone numbers.</li>
           <li>Everything stays on this computer. Nothing is sent to outside services. The optional assistant uses a model running locally.</li>
         </ul>
         <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500"><ShieldCheck className="size-4" />QueueLess helps with data minimisation but does not by itself make you compliant with any law. Check your obligations.</p>
@@ -392,9 +393,9 @@ function BackupsTab() {
   if (!data) return error ? <ErrorState error={error} /> : <Spinner />;
   return (
     <Card pad={false} title="Backups" actions={<Button size="sm" variant="primary" busy={busy} onClick={() => run(() => post('/api/admin/backups').then(reload), 'Backup created')}><DatabaseBackup className="size-4" />Back up now</Button>}>
-      <div className="border-b border-zinc-100 p-4 text-sm text-zinc-600">
+      <div className="border-b border-zinc-200 p-4 text-sm text-zinc-600">
         Automatic backups run every few hours to <code className="rounded bg-zinc-100 px-1">{data.dir}</code> and the last 14 are kept.
-        {data.encrypted ? ' Backups are encrypted with your QL_BACKUP_KEY.' : ' Backups are not encrypted — set QL_BACKUP_KEY to encrypt them.'} Copy them to a USB drive or another computer regularly. See docs/OPERATIONS.md to restore.
+        {data.encrypted ? ' Backups are encrypted with your QL_BACKUP_KEY.' : ' Backups are not encrypted. Set QL_BACKUP_KEY to encrypt them.'} Copy them to a USB drive or another computer regularly. See docs/OPERATIONS.md to restore.
       </div>
       <Table head={['File', 'Size', 'Created', '']} empty={!data.files.length && <Empty title="No backups yet" />}>
         {data.files.map((f) => (

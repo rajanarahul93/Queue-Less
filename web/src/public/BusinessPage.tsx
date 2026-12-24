@@ -66,7 +66,7 @@ export default function BusinessPage() {
       </div>
 
       {svc ? (
-        <Card title={<>Join queue · {svc.name}</>}>
+        <Card title={<>Join the queue for {svc.name}</>}>
           <div className="mb-4 flex gap-4 text-sm">
             <span className="flex items-center gap-1.5"><Users className="size-4 text-zinc-400" />{svc.waiting} waiting</span>
             <span className="flex items-center gap-1.5"><Clock className="size-4 text-zinc-400" />{svc.counterOpen ? `about ${fmtMin(svc.estimateMin)}` : 'no counter open yet'}</span>
@@ -87,7 +87,7 @@ export default function BusinessPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Services</h2>
+          <h2 className="text-sm font-semibold text-zinc-500">Services</h2>
           {b.services.length === 0 && <p className="text-sm text-zinc-500">No services are available right now.</p>}
           {b.services.map((s) => (
             <div key={s.id} className="rounded-xl bg-white p-4 ring-1 ring-zinc-200">
@@ -102,7 +102,7 @@ export default function BusinessPage() {
                 </div>
               </div>
               <div className="mt-3 flex gap-2">
-                {s.onlineJoin && <Button variant="primary" className="flex-1" disabled={!canJoin(s)} onClick={() => setJoining(s.id)}><Ticket className="size-4" />{s.full ? 'Queue full' : canJoin(s) ? 'Join queue' : 'Closed'}</Button>}
+                {s.onlineJoin && <Button variant="tint" className="flex-1" disabled={!canJoin(s)} onClick={() => setJoining(s.id)}><Ticket className="size-4" />{s.full ? 'Queue full' : canJoin(s) ? 'Join queue' : 'Closed'}</Button>}
                 {s.appointments && <Link to={`/b/${slug}/book?service=${s.id}`} className="flex-1"><Button className="w-full"><CalendarDays className="size-4" />Book a time</Button></Link>}
               </div>
             </div>
@@ -112,8 +112,8 @@ export default function BusinessPage() {
       )}
 
       <section className="mt-8">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">Opening hours</h2>
-        <div className="rounded-xl bg-white ring-1 ring-zinc-200 divide-y divide-zinc-100 text-sm">
+        <h2 className="mb-2 text-sm font-semibold text-zinc-500">Opening hours</h2>
+        <div className="rounded-xl bg-white ring-1 ring-zinc-200 divide-y divide-zinc-200 text-sm">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => {
             const h = b.hours.find((x) => x.weekday === d);
             const isToday = new Date().getDay() === d;

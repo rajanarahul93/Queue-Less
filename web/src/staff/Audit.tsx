@@ -45,7 +45,7 @@ export default function Audit() {
             ))}
           </Table>
         )}
-        {rows && more && <div className="border-t border-zinc-100 p-3 text-center"><Button size="sm" onClick={() => load(rows[rows.length - 1]?.id)}>Load older</Button></div>}
+        {rows && more && <div className="border-t border-zinc-200 p-3 text-center"><Button size="sm" onClick={() => load(rows[rows.length - 1]?.id)}>Load older</Button></div>}
       </Card>
     </>
   );
