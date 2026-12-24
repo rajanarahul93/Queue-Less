@@ -45,6 +45,13 @@ QueueLess is built for the LAN. To let patients track tokens from outside, put i
 - **macOS:** add a launchd agent in `~/Library/LaunchAgents`, or open it from a Login Item.
 - **Docker:** put `QL_PUBLIC_URL=http://<this-PC-LAN-IP>:3000` in a `.env` file next to `docker-compose.yml` (a container cannot detect the host's LAN address), then run `docker compose up -d --build`. The compose file restarts it automatically. The image has been tested to build and serve `/api/health`. Use `OLLAMA_URL=http://host.docker.internal:11434` to reach Ollama running on the host.
 
+## Cloud (Render server + Vercel website)
+
+- **Render** runs the server from the Dockerfile. Set `QL_TRUST_PROXY=1`, `QL_SETUP_KEY` (asked for on the first-time setup page) and `QL_PUBLIC_URL` (the Vercel address, used in QR codes).
+- **Vercel** serves the built website; `vercel.json` forwards `/api` and `/socket.io` to the Render address, so browsers only talk to Vercel and sign-in cookies stay first-party. Change that address in `vercel.json` if the Render service is renamed.
+- Live updates use long-polling through Vercel (it cannot pass WebSockets), so they can lag by a second or two.
+- **Render's free plan has no persistent disk**: the database is wiped on every redeploy and restart, and the server sleeps after 15 minutes idle (the first request then takes about a minute). For real use, add a Render disk mounted at `/data` (paid plan).
+
 ## Settings (environment variables)
 
 | Variable | Default | Meaning |
