@@ -2,7 +2,7 @@
 
 ## What QueueLess stores
 
-- **Patients:** a token or appointment with an optional name and phone (each clinic decides whether they are required), the service, timestamps, and an optional staff note.
+- **Patients:** a token or appointment with a name and phone (required by default when patients join or book online; optional at reception; each clinic can switch the requirement off in Settings → Queue rules), the service, timestamps, and an optional staff note.
 - **Not stored:** diagnoses, prescriptions, medical history or any medical record. The staff note field is labelled for operational notes only, and staff should be trained not to put clinical details in it.
 - **Staff:** name, email, role, and a scrypt password hash (N=32768, random salt).
 - **Audit log:** who did what, and when, to which token, appointment or setting.
@@ -24,7 +24,7 @@
 
 ## Legal
 
-India's Digital Personal Data Protection Act 2023 (and its Rules) applies to clinics that collect names and phone numbers. QueueLess supports data minimisation (fields are optional), purpose limitation (no medical data), retention and erasure, and an audit trail. **No legal compliance is claimed.** Each clinic is responsible for its own notice, consent and grievance process, and should take local legal advice.
+India's Digital Personal Data Protection Act 2023 (and its Rules) applies to clinics that collect names and phone numbers. QueueLess supports data minimisation (a clinic can make name and phone optional), purpose limitation (no medical data), retention and erasure, and an audit trail. **No legal compliance is claimed.** Each clinic is responsible for its own notice, consent and grievance process, and should take local legal advice.
 
 ## Known limitations
 
