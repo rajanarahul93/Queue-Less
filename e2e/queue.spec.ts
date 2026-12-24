@@ -171,12 +171,14 @@ test('an uploaded logo appears on the clinic page', async ({ browser, request })
   const ws = await workspace(request, `Logo Clinic ${Date.now()}`);
   const { page } = await staffPage(browser, ws.email);
   await page.goto('/app/settings');
-  // 1x1 PNG
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  // A 1000x500 PNG, to check it is shrunk before upload.
+  const png = Buffer.from(await page.evaluate(() => Object.assign(document.createElement('canvas'), { width: 1000, height: 500 }).toDataURL('image/png').split(',')[1]), 'base64');
   await page.getByLabel(/Logo/).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png });
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(/saved/i)).toBeVisible();
   const pub = await browser.newPage();
   await pub.goto(`/b/${ws.slug}`);
-  await expect(pub.locator('img[src^="data:image/png"]')).toBeVisible();
+  const img = pub.locator('img[src^="data:image/webp"]');
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(256);
 });
