@@ -4,8 +4,8 @@ import { z } from 'zod';
 export const settingsSchema = z.object({
   allowOnlineJoin: z.boolean().default(true),
   joinOnlyWhenOpen: z.boolean().default(true),
-  requireName: z.boolean().default(false),
-  requirePhone: z.boolean().default(false),
+  requireName: z.boolean().default(true),
+  requirePhone: z.boolean().default(true),
   maxQueueTotal: z.number().int().min(0).max(5000).default(0), // 0 = unlimited
   priorityCategories: z
     .array(z.object({ key: z.string().min(1).max(30), label: z.string().min(1).max(60), weight: z.number().int().min(1).max(9) }))

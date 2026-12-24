@@ -21,6 +21,8 @@ export async function makeApp(dbFile = ':memory:', extra: Record<string, unknown
     const slug = res.json().slug as string;
     await call('PUT', '/api/admin/hours', ALL_DAY, cookie);
     const cfg = (await call('GET', '/api/admin/config', undefined, cookie)).json;
+    // Most tests join anonymously; the required-by-default rule has its own test.
+    built.db.prepare('UPDATE businesses SET settings = ? WHERE id = ?').run(JSON.stringify({ requireName: false, requirePhone: false }), cfg.business.id);
     return { cookie, slug, email, serviceId: cfg.services[0].id as number, counterId: cfg.counters[0].id as number, businessId: cfg.business.id as number };
   }
 

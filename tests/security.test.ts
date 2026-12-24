@@ -135,3 +135,20 @@ describe('setup key', () => {
     } finally { delete process.env.QL_SETUP_KEY; }
   });
 });
+
+describe('patient details', () => {
+  it('a new clinic requires name and mobile to join or book online, but not at reception', async () => {
+    const { call, app } = await setup();
+    const res = await app.inject({ method: 'POST', url: '/api/auth/setup', payload: { business: { name: 'Strict Clinic' }, owner: { name: 'O', email: 'strict@x.test', password: 'password123' } } });
+    const cookie = String(res.headers['set-cookie']).split(';')[0];
+    const slug = res.json().slug;
+    const cfg = (await call('GET', '/api/admin/config', undefined, cookie)).json;
+    const serviceId = cfg.services[0].id;
+    await call('PUT', '/api/admin/hours', Array.from({ length: 7 }, (_, weekday) => ({ weekday, open_time: '00:00', close_time: '23:59', break_start: null, break_end: null })), cookie);
+    expect((await call('POST', `/api/public/b/${slug}/join`, { serviceId, phone: '9000000001' })).json.code).toBe('name_required');
+    expect((await call('POST', `/api/public/b/${slug}/join`, { serviceId, name: 'Asha' })).json.code).toBe('phone_required');
+    expect((await call('POST', `/api/public/b/${slug}/join`, { serviceId, name: 'Asha', phone: '9000000001' })).status).toBe(200);
+    expect((await call('GET', `/api/public/b/${slug}`)).json.policy).toMatchObject({ requireName: true, requirePhone: true });
+    expect((await call('POST', '/api/staff/tokens', { serviceId }, cookie)).status).toBe(200); // reception walk-in, no details
+  });
+});

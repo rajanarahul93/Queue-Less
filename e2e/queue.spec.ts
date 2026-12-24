@@ -31,7 +31,8 @@ test('patient joins by QR page, staff calls them, phone and TV update live, offl
   const phone = await phoneCtx.newPage();
   await phone.goto(`/b/${ws.slug}`);
   await phone.getByRole('button', { name: 'Join queue' }).click();
-  await phone.getByLabel('Your name (optional)').fill('Meera');
+  await phone.getByLabel('Your name').fill('Meera');
+  await phone.getByLabel('Mobile number').fill('9000000003');
   await phone.getByRole('button', { name: 'Get my token' }).click();
   await expect(phone).toHaveURL(/\/t\//);
   await expect(phone.getByText('A-001')).toBeVisible();
@@ -82,6 +83,7 @@ test('the same slot cannot be booked twice from two phones', async ({ browser, r
   const [a, b] = await Promise.all([open(), open()]);
   for (const p of [a, b]) {
     await p.getByRole('button', { name: '10:00', exact: true }).click();
+    await p.getByLabel('Name').fill(p === a ? 'Asha' : 'Bala');
     await p.getByLabel('Mobile number').fill(p === a ? '9000000001' : '9000000002');
   }
   await a.getByRole('button', { name: 'Confirm booking' }).click();
