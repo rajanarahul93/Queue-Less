@@ -43,7 +43,7 @@ QueueLess is built for the LAN. To let patients track tokens from outside, put i
   Then run `systemctl enable --now queueless`.
 - **Windows:** use Task Scheduler. Create a task that runs at log on, with program `cmd.exe` and arguments `/c cd /d C:\queueless && npm start`. Tick "Restart if the task fails". Or use NSSM to run it as a service.
 - **macOS:** add a launchd agent in `~/Library/LaunchAgents`, or open it from a Login Item.
-- **Docker:** `docker compose up -d --build`. The compose file restarts it automatically. The image has been tested to build and serve `/api/health`. Use `OLLAMA_URL=http://host.docker.internal:11434` to reach Ollama running on the host.
+- **Docker:** put `QL_PUBLIC_URL=http://<this-PC-LAN-IP>:3000` in a `.env` file next to `docker-compose.yml` (a container cannot detect the host's LAN address), then run `docker compose up -d --build`. The compose file restarts it automatically. The image has been tested to build and serve `/api/health`. Use `OLLAMA_URL=http://host.docker.internal:11434` to reach Ollama running on the host.
 
 ## Settings (environment variables)
 

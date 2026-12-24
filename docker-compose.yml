@@ -5,7 +5,8 @@ services:
     ports: ["3000:3000"]
     volumes: ["./data:/data"]
     environment:
-      # QL_PUBLIC_URL: http://192.168.1.50:3000   # fixed address printed on QR codes
+      # Inside Docker the app cannot see the host's LAN address: set it (e.g. in .env) so QR codes work.
+      QL_PUBLIC_URL: ${QL_PUBLIC_URL:-}
       # QL_BACKUP_KEY: change-me                  # encrypt backups
       # OLLAMA_URL: http://host.docker.internal:11434   # optional local AI on the host
       QL_BACKUP_HOURS: "6"

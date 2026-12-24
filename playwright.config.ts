@@ -13,7 +13,7 @@ export default defineConfig({
     command: 'npx vite build && npx tsx server/index.ts',
     url: 'http://localhost:3100/api/health',
     env: { PORT: '3100', QL_DATA_DIR: dataDir, QL_BACKUP_HOURS: '0', QL_ALLOW_SIGNUP: '1' },
-    reuseExistingServer: false,
+    reuseExistingServer: !!process.env.E2E_EXISTING, // set to test an already-running deployment on :3100
     timeout: 120_000,
   },
 });

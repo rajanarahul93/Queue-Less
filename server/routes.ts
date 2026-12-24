@@ -285,7 +285,7 @@ export function registerRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/staff/network', async (req) => {
     requirePerm(req, 'queue.view');
     return {
-      publicUrl: process.env.QL_PUBLIC_URL ?? null,
+      publicUrl: process.env.QL_PUBLIC_URL || null,
       lan: Object.values(os.networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address),
     };
   });
@@ -339,7 +339,7 @@ export function registerRoutes(app: FastifyInstance, ctx: Ctx) {
       services: servicesOf(db, u.business_id),
       counters: countersOf(db, u.business_id),
       users: db.prepare('SELECT id, name, email, role, is_owner, active, created_at FROM users WHERE business_id = ? ORDER BY id').all(u.business_id),
-      publicUrl: process.env.QL_PUBLIC_URL ?? null,
+      publicUrl: process.env.QL_PUBLIC_URL || null,
       network: Object.values(os.networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address),
       port: Number(process.env.PORT ?? 3000),
     };
