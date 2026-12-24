@@ -56,12 +56,15 @@ function BusinessTab({ cfg, onSaved }: { cfg: Config; onSaved: () => void }) {
   const [b, setB] = useState(cfg.business);
   const { busy, run } = useAction();
   const set = (k: keyof Config['business']) => (e: { target: { value: string } }) => setB({ ...b, [k]: e.target.value });
-  const onLogo = (f?: File) => {
+  const onLogo = async (f?: File) => {
     if (!f) return;
-    if (f.size > 200_000) return alert('Please use an image under 200 KB.');
-    const r = new FileReader();
-    r.onload = () => setB({ ...b, logo: String(r.result) });
-    r.readAsDataURL(f);
+    // Shrink to 256px WebP: the logo travels in every search result and TV update. Browsers that can't encode WebP give PNG.
+    const img = await createImageBitmap(f).catch(() => null);
+    if (!img) return alert('Please choose a PNG, JPEG or WebP image.');
+    const k = Math.min(1, 256 / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    setB({ ...b, logo: c.toDataURL('image/webp', 0.85) });
   };
   return (
     <Card>

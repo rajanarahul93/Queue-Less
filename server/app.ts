@@ -32,6 +32,7 @@ export async function buildApp(opts: AppOptions) {
   const app: FastifyInstance = Fastify({
     logger: opts.logger ? { level: 'info' } : false,
     bodyLimit: 3 * 1024 * 1024,
+    requestTimeout: 30_000,
     trustProxy: process.env.QL_TRUST_PROXY === '1',
   });
   await app.register(cookie);
