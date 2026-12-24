@@ -121,3 +121,17 @@ describe('public exposure', () => {
     expect(r.headers['referrer-policy']).toBe('no-referrer');
   });
 });
+
+describe('setup key', () => {
+  it('a public server cannot be claimed without QL_SETUP_KEY', async () => {
+    process.env.QL_SETUP_KEY = 'correct-horse-battery';
+    try {
+      const { call } = await setup();
+      const body = (setupKey?: string) => ({ business: { name: 'Claim Test' }, owner: { name: 'O', email: 'o@x.test', password: 'password123' }, setupKey });
+      expect((await call('GET', '/api/public/setup-status')).json.setupKeyRequired).toBe(true);
+      expect((await call('POST', '/api/auth/setup', body())).status).toBe(403);
+      expect((await call('POST', '/api/auth/setup', body('wrong'))).status).toBe(403);
+      expect((await call('POST', '/api/auth/setup', body('correct-horse-battery'))).status).toBe(200);
+    } finally { delete process.env.QL_SETUP_KEY; }
+  });
+});

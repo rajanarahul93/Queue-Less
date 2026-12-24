@@ -98,6 +98,7 @@ export function registerRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/health', async () => ({ ok: true, time: Date.now() }));
   app.get('/api/public/setup-status', async () => ({
     needsSetup: (db.prepare('SELECT COUNT(*) n FROM businesses').get() as { n: number }).n === 0, signupOpen: signupOpen(),
+    setupKeyRequired: !!process.env.QL_SETUP_KEY,
   }));
 
   app.get('/api/public/search', async (req) => {
@@ -172,7 +173,12 @@ export function registerRoutes(app: FastifyInstance, ctx: Ctx) {
       business: z.object({ name: z.string().trim().min(2).max(100), category: z.string().max(40).default('clinic'), timezone: timezone.default('Asia/Kolkata'),
         address: z.string().max(300).default(''), phone: z.string().max(30).default('') }),
       owner: z.object({ name: z.string().trim().min(1).max(80), email, password }),
+      setupKey: z.string().max(200).optional(),
     }), req.body);
+    // On a public URL, QL_SETUP_KEY stops a stranger from claiming the server before its owner does.
+    const key = process.env.QL_SETUP_KEY;
+    if (key && !(b.setupKey && b.setupKey.length === key.length && crypto.timingSafeEqual(Buffer.from(b.setupKey), Buffer.from(key))))
+      throw forbidden('Wrong setup key. It is the QL_SETUP_KEY value set on the server.');
     const result = db.transaction(() => {
       let slug = slugify(b.business.name);
       for (let i = 2; getBusinessBySlug(db, slug); i++) slug = `${slugify(b.business.name)}-${i}`;
