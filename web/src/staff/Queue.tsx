@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, Flag, Printer, Search, Ticket, Users } from 'lucide-react';
+import { ChevronRight, Flag, Printer, Search, Ticket } from 'lucide-react';
 import { fmtMin, fmtTime, post, useAction } from '../lib';
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, PageHeader, Select, Spinner, StatusBadge, Table, Tabs, cx } from '../ui';
 import { SOURCE_LABEL, TokenModal, useSnapshot, type Tok } from './common';
 import { can, useMe } from './Shell';
 import { QR, printSlip, useBaseUrl } from './qr';
+import { SlipArt } from '../art';
 
 type View = 'active' | 'skipped' | 'done' | 'all';
 const VIEW: Record<View, string[]> = { active: ['waiting', 'called', 'serving'], skipped: ['skipped'], done: ['completed', 'cancelled', 'no_show'], all: [] };
@@ -53,7 +54,7 @@ export default function Queue() {
             </div>
           </div>
           <Table head={['Token', 'Service', 'Status', 'Name', view === 'active' ? 'Est. wait' : 'Called', 'Counter', '']}
-            empty={!rows.length && <Empty icon={<Users className="size-8" />} title={view === 'active' ? 'No one in the queue' : 'Nothing here'}>{view === 'active' && 'Issue a token on the left, or let patients join by scanning the QR code.'}</Empty>}>
+            empty={!rows.length && <Empty icon={<SlipArt />} title={view === 'active' ? 'No one in the queue' : 'Nothing here'}>{view === 'active' && 'Issue a token on the left, or let patients join by scanning the QR code.'}</Empty>}>
             {rows.map((t) => (
               <tr key={t.id} className={cx('cursor-pointer hover:bg-zinc-100', t.status === 'called' && 'bg-brand-50')} onClick={() => setOpen(t.id)}>
                 <td className="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">{t.code}{t.priority > 0 && <Flag className="ml-1 inline size-3.5 text-orange-500" aria-label={`Priority: ${t.priority_reason}`} />}</td>
@@ -124,7 +125,7 @@ function NewToken({ snap, onIssued }: { snap: NonNullable<ReturnType<typeof useS
 
       {issued && (
         <Card title="Just issued" actions={<Button size="sm" onClick={printSlip}><Printer className="size-4" />Print slip</Button>}>
-          <div className="flex items-center gap-4">
+          <div key={issued.code} className="slip-out flex items-center gap-4">
             <QR value={trackUrl} size={112} />
             <div>
               <p className="led text-4xl">{issued.code}</p>

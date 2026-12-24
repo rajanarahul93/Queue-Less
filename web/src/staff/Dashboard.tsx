@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
-import { Clock, Stethoscope } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { fmtDate, fmtMin } from '../lib';
 import { Card, Empty, ErrorState, PageHeader, Spinner, Stat, StatusBadge, Table, cx } from '../ui';
 import { useSnapshot } from './common';
 import { useMe } from './Shell';
+import { BoardArt } from '../art';
 
 export default function Dashboard() {
   const { me } = useMe();
@@ -30,7 +31,7 @@ export default function Dashboard() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[3fr_2fr]">
         <Card title="Queues by service" pad={false}>
-          {s.services.filter((x) => x.active).length === 0 ? <Empty title="No active services">Add services in Settings.</Empty> : (
+          {s.services.filter((x) => x.active).length === 0 ? <Empty icon={<BoardArt />} title="No active services">Add services in Settings.</Empty> : (
             <Table head={['Service', 'Waiting', 'Counters open', 'Avg visit', 'A new arrival waits']}>
               {s.services.filter((x) => x.active).map((v) => (
                 <tr key={v.id}>
@@ -47,7 +48,7 @@ export default function Dashboard() {
         </Card>
 
         <Card title={`Counters · ${openCounters} open`} pad={false} actions={<Link to="/app/counter" className="text-sm text-brand-700 hover:underline">Open my counter</Link>}>
-          {s.counters.length === 0 ? <Empty icon={<Stethoscope className="size-8" />} title="No counters yet">Add rooms or desks in Settings → Counters.</Empty> : (
+          {s.counters.length === 0 ? <Empty icon={<BoardArt />} title="No counters yet">Add rooms or desks in Settings → Counters.</Empty> : (
             <ul className="divide-y divide-zinc-200">
               {s.counters.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">

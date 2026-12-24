@@ -5,6 +5,7 @@ import { Button, Card, Empty, ErrorState, Field, Input, Modal, PageHeader, Selec
 import { SlotPicker } from '../public/SlotPicker';
 import { useSnapshot } from './common';
 import { can, useMe } from './Shell';
+import { CalendarArt } from '../art';
 
 type Appt = { id: number; service_id: number; service_name: string; date: string; slot: string; status: string; customer_name: string | null; customer_phone: string | null; note: string | null; source: string; token_code: string | null; token_status: string | null };
 
@@ -34,7 +35,7 @@ export default function Appointments() {
         </>} />
       <Card pad={false}>
         {!list.data ? (list.error ? <ErrorState error={list.error} onRetry={list.reload} /> : <Spinner />) : (
-          <Table head={['Time', 'Service', 'Name', 'Phone', 'Status', 'Token', '']} empty={!list.data.length && <Empty title="No appointments on this day" />}>
+          <Table head={['Time', 'Service', 'Name', 'Phone', 'Status', 'Token', '']} empty={!list.data.length && <Empty icon={<CalendarArt />} title="No appointments on this day" />}>
             {list.data.map((a) => (
               <tr key={a.id}>
                 <td className="px-3 py-2.5 font-medium tabular">{a.slot}</td>

@@ -65,4 +65,22 @@ html { color-scheme: dark; }
 @keyframes board-on { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand-700) 0%, transparent); }
   40% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-brand-700) 35%, transparent); } }
 .board-on { animation: board-on 1.2s ease-out 2; }
+
+/* Motion answers a change; each plays once. The reduced-motion rule above turns all of it off. */
+@keyframes queue-step { from { transform: translateX(1.1rem); opacity: .5; } }
+.queue-step { animation: queue-step .6s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tick { from { transform: translateY(45%); opacity: 0; } }
+.tick { display: inline-block; animation: tick .35s cubic-bezier(.2, .8, .2, 1); }
+/* A new slip feeds out of the printer slot, top first. */
+@keyframes slip-out { from { clip-path: inset(0 0 100% 0); transform: translateY(-.5rem); } to { clip-path: inset(0); } }
+.slip-out { animation: slip-out .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slide-in { from { transform: translateX(-2.5vw); opacity: 0; } }
+.slide-in { animation: slide-in .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes draw { from { stroke-dashoffset: var(--len, 40); } }
+.draw { stroke-dasharray: var(--len, 40); animation: draw .6s .15s cubic-bezier(.4, 0, .2, 1) backwards; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.pop { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+/* Live: a slow ring, so it reads as "connected" without pulling the eye. */
+@keyframes live-ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 5px transparent; } }
+.live-dot { width: .45rem; height: .45rem; border-radius: 9999px; background: currentColor; animation: live-ring 2.4s ease-out infinite; }
 @media print { .led { color: inherit; text-shadow: none; } }

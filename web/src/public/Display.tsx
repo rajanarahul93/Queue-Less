@@ -73,7 +73,7 @@ export default function Display() {
       {d.active.length === 0 ? <p className="text-[2.5vw] text-zinc-500">{d.isOpen ? 'Please wait to be called' : 'Closed'}</p> : (
         <div className={cx('grid gap-4', d.layout === 'grid' ? 'grid-cols-3' : 'grid-cols-1')}>
           {d.active.slice(0, d.layout === 'grid' ? 9 : 5).map((a) => (
-            <div key={a.code} className={cx('flex items-center justify-between rounded-[1.4vw] px-[2vw] py-[1.4vw] ring-1 transition-colors',
+            <div key={a.code} className={cx('slide-in flex items-center justify-between rounded-[1.4vw] px-[2vw] py-[1.4vw] ring-1 transition-colors',
               flash === a.code ? 'bg-brand-700 text-white ring-brand-700' : a.status === 'called' ? 'bg-white ring-brand-100' : 'bg-white ring-zinc-200')}>
               <span className={cx('text-[5.5vw] font-bold leading-none tabular', a.status === 'called' ? 'led' : 'text-zinc-600')}>{a.code}</span>
               <span className="text-right text-[2.6vw] font-medium leading-tight">{a.counter ?? ''}{a.status === 'serving' && <span className="block text-[1.4vw] text-zinc-500">In progress</span>}</span>

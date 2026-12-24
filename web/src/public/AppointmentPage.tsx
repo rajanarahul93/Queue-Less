@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Ticket } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Ticket } from 'lucide-react';
 import { fmtDate, post, todayIn, useAction, useApi, watchBusiness } from '../lib';
 import { Button, Card, ErrorState, Spinner, StatusBadge } from '../ui';
 import { SlotPicker } from './SlotPicker';
 import { rememberToken } from './BusinessPage';
+import type { CSSProperties } from 'react';
 
 type ApptView = {
   publicId: string; date: string; slot: string; slotAt: number; status: string; isToday: boolean;
@@ -36,7 +37,11 @@ export default function AppointmentPage() {
     <div className="mx-auto min-h-screen max-w-lg px-4 pb-16 pt-4">
       <Link to={`/b/${a.business.slug}`} className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500"><ArrowLeft className="size-4" />{a.business.name}</Link>
       <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-zinc-200">
-        {a.status === 'booked' && <CheckCircle2 className="mx-auto mb-2 size-10 text-emerald-600" />}
+        {a.status === 'booked' && (
+          <svg viewBox="0 0 24 24" className="pop mx-auto mb-2 size-10 text-emerald-600" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" /><path className="draw" style={{ '--len': 14 } as CSSProperties} d="m8 12 3 3 5-6" />
+          </svg>
+        )}
         <p className="text-sm text-zinc-500">{a.service.name}</p>
         <p className="mt-1 text-2xl font-semibold">{fmtDate(a.date)} · {a.slot}</p>
         <div className="mt-2"><StatusBadge status={a.status} /></div>
