@@ -9,6 +9,13 @@ Self-hosted queue and appointment system for small clinics, diagnostic labs and 
 - **The owner** gets real analytics (waits, peaks, services, staff), CSV export, an audit log, privacy tools and backups.
 - **Optional local AI** (via Ollama, on your own machine) answers questions from your SOPs and about your own numbers. Everything works without it.
 
+## Live
+
+- Website: https://queue-less-pearl.vercel.app (first visit after a quiet spell takes about a minute: free server waking up)
+- Server: https://queueless-uncg.onrender.com, database copy kept in Supabase
+
+How it's deployed: [DEPLOYMENT.md](DEPLOYMENT.md) · database, backups and restore: [DATABASE.md](DATABASE.md) · status: [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) · settings: [.env.example](.env.example)
+
 ## Quick start
 
 You need Node.js 22 LTS (20.19+ also works).

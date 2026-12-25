@@ -1,6 +1,8 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.ts';
+import { cloudPool, loadSnapshot, startSaving } from './cloudsave.ts';
 import { applyRetention, backup, closeStaleDays } from './maintenance.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,14 +12,23 @@ const host = process.env.HOST ?? '0.0.0.0'; // all interfaces so phones on the c
 const backupKey = process.env.QL_BACKUP_KEY || undefined;
 const backupHours = Number(process.env.QL_BACKUP_HOURS ?? 6);
 
+const dbFile = path.join(dataDir, 'queueless.db');
+const pool = process.env.DATABASE_URL ? cloudPool(process.env.DATABASE_URL) : null;
+// No local file means a fresh disk (Render restart): load the saved copy. If that fails, stop here,
+// because starting empty and then saving would overwrite the clinic's data.
+const restored = pool && !fs.existsSync(dbFile) ? await loadSnapshot(pool, dbFile) : false;
+
 const { app, db } = await buildApp({
-  dbFile: path.join(dataDir, 'queueless.db'),
+  dbFile,
   dataDir,
   webDist: path.join(root, 'dist'),
   allowSignup: process.env.QL_ALLOW_SIGNUP === '1',
   backupKey,
   logger: true,
 });
+
+if (pool) app.log.info({ restored }, 'database is saved to Postgres');
+const cloud = pool ? startSaving(db, pool, app.log) : null;
 
 const housekeeping = () => {
   try {
@@ -37,7 +48,7 @@ if (backupHours > 0) {
   setInterval(doBackup, backupHours * 3600_000).unref();
 }
 
-for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, async () => { await app.close(); process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, async () => { await app.close(); await cloud?.flush(); process.exit(0); });
 
 await app.listen({ port, host });
 const { networkInterfaces } = await import('node:os');
